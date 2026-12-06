@@ -27,7 +27,7 @@ const auth = getAuth(app);
 // ── IDENTITY (set after anonymous sign-in) ──
 let userId = null;
 let isAdmin = false;
-const ADMIN_UID = "PASTE_YOUR_UID_HERE"; // copy from the console after first load
+const ADMIN_UID = "BsEtTLI3TWekUoBfhD2fzG34p0h1";
 
 let displayName = localStorage.getItem("displayName");
 if (!displayName) { displayName = "User" + Math.floor(Math.random() * 9999); localStorage.setItem("displayName", displayName); }
@@ -231,7 +231,7 @@ function loadCommentsGeneric(collectionPath, containerId, postOwnerId) {
     });
     comments.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
     comments.forEach(c => div.appendChild(renderCommentItem(c, collectionPath, postOwnerId)));
-  });
+  }, err => console.error("Comments error:", err));
 }
 
 // ── TAB SWITCHING ──
@@ -409,9 +409,9 @@ window.pinPost = async function(postId, currentlyPinned) {
 // ── FYP LOAD ──
 async function loadFYP() {
   const [videosSnap, groupsSnap, contactsSnap] = await Promise.all([
-    new Promise(res => onSnapshot(query(collection(db, "videos"), where("status", "==", "approved")), res)),
-    new Promise(res => onSnapshot(collection(db, "groups"), res)),
-    new Promise(res => onSnapshot(collection(db, "contacts"), res))
+    new Promise(res => onSnapshot(query(collection(db, "videos"), where("status", "==", "approved")), res, () => res([]))),
+    new Promise(res => onSnapshot(collection(db, "groups"), res, () => res([]))),
+    new Promise(res => onSnapshot(collection(db, "contacts"), res, () => res([])))
   ]);
 
   onSnapshot(collection(db, "posts"), snapshot => {
@@ -1133,7 +1133,7 @@ Promise.all([waitForAuth(), getToken(appCheck, false)]).then(([user]) => {
 }).catch(err => {
   console.error("Startup failed:", err);
   const msg = document.getElementById("loading-msg");
-  if (msg) msg.textContent = "Security check failed. Please refresh.";
+  if (msg) msg.textContent = "Startup failed: " + (err.code || err.message);
 });
 
 window.switchTab = window.switchTab;
